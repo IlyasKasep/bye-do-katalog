@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEURAL_LOVE.OS // v2.077 Cyberpunk Y2K Gift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --void: #03030a;
+      --panel: rgba(9, 12, 26, 0.86);
+      --panel-solid: #0a0e1f;
+      --cyan: #00f5ff;
+      --magenta: #ff007f;
+      --yellow: #fcee0a;
+      --green: #00ff88;
+      --chrome: linear-gradient(135deg, #ffffff 0%, #8ffbff 40%, #ff85c8 75%, #ffffff 100%);
+      --ink: #f4f7ff;
+      --muted: #8b9bb8;
+      --hud: 'Orbitron', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+
+    html, body {
+      min-height: 100vh;
+      width: 100%;
+      background: var(--void);
+      color: var(--ink);
+      font-family: var(--mono);
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Live Matrix Rain Background */
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .cyber-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(0, 245, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(255, 0, 127, 0.16), transparent 48%),
+        repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 4px);
+    }
+
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      background: var(--cyan);
+      opacity: 0;
+    }
+    .flash-layer.boom { animation: glitch-flash 0.45s ease-out forwards; }
+    @keyframes glitch-flash {
+      0% { opacity: 0.88; background: var(--cyan); }
+      35% { opacity: 0.5; background: var(--magenta); }
+      65% { opacity: 0.7; background: #fff; }
+      100% { opacity: 0; }
+    }
+
+    /* Top System Bar */
+    .sys-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: rgba(3, 5, 14, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 245, 255, 0.25);
+    }
+    .sys-bar-inner {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+    }
+    .sys-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--hud);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .sys-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: blink-dot 1.2s infinite;
+    }
+    @keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .synth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      background: rgba(0, 245, 255, 0.08);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--hud);
+      font-size: 8.5px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: all 0.2s;
+    }
+    .synth-pill.active {
+      background: var(--magenta);
+      border-color: var(--magenta);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.55);
+    }
+
+    /* Glitch Heading Effect */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .glitch::before {
+      left: 2px;
+      text-shadow: -2px 0 var(--magenta);
+      clip-path: polygon(0 8%, 100% 8%, 100% 35%, 0 35%);
+      animation: g1 2.8s infinite linear alternate-reverse;
+    }
+    .glitch::after {
+      left: -2px;
+      text-shadow: 2px 0 var(--cyan);
+      clip-path: polygon(0 62%, 100% 62%, 100% 88%, 0 88%);
+      animation: g2 2.2s infinite linear alternate-reverse;
+    }
+    @keyframes g1 {
+      0% { transform: translate(-2px, 0); }
+      50% { transform: translate(2px, -1px); }
+      100% { transform: translate(-1px, 1px); }
+    }
+    @keyframes g2 {
+      0% { transform: translate(2px, 0); }
+      50% { transform: translate(-2px, 1px); }
+      100% { transform: translate(1px, -1px); }
+    }
+
+    /* Cut-corner Cyber Panel */
+    .cyber-panel {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.08), inset 0 0 20px rgba(0, 245, 255, 0.04);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+    .cyber-panel.magenta {
+      border-color: rgba(255, 0, 127, 0.45);
+      box-shadow: 0 0 28px rgba(255, 0, 127, 0.12);
+    }
+    .cyber-panel.yellow {
+      border-color: rgba(252, 238, 10, 0.45);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+      font-family: var(--hud);
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+    }
+    .panel-head .tag-y { color: var(--yellow); font-size: 8.5px; }
+
+    .cyber-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      font-family: var(--hud);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      background: var(--cyan);
+      color: #02050a;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.45);
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .cyber-btn:hover { transform: translateY(-2px); box-shadow: 0 0 26px rgba(0, 245, 255, 0.75); }
+    .cyber-btn.pink { background: var(--magenta); color: #fff; box-shadow: 0 0 18px rgba(255, 0, 127, 0.5); }
+    .cyber-btn.yellow { background: var(--yellow); color: #050508; box-shadow: 0 0 18px rgba(252, 238, 10, 0.45); }
+    .cyber-btn.ghost {
+      background: rgba(0, 245, 255, 0.08);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       STATE 1: BIOMETRIC HOLD-TO-SCAN GATE
+       ============================================================ */
+    #state-lock {
+      position: relative;
+      z-index: 10;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: calc(100vh - 54px);
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .lock-hero-label {
+      font-family: var(--hud);
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--magenta);
+      margin-bottom: 8px;
+      text-shadow: 0 0 12px rgba(255, 0, 127, 0.6);
+    }
+    .lock-title {
+      font-family: var(--hud);
+      font-size: clamp(22px, 6.5vw, 34px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.15;
+      background: var(--chrome);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 18px;
+    }
+
+    .boot-box {
+      width: 100%;
+      background: rgba(4, 10, 18, 0.92);
+      border: 1px solid rgba(0, 255, 136, 0.5);
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.14);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 11px;
+      color: var(--green);
+      min-height: 114px;
+    }
+    .boot-line {
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: all 0.3s ease;
+      margin-bottom: 4px;
+    }
+    .boot-line.show { opacity: 1; transform: translateX(0); }
+
+    /* Fingerprint Scanner Pad */
+    .scanner-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .scanner-pad {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 245, 255, 0.14) 0%, rgba(5, 8, 22, 0.92) 72%);
+      border: 2px solid rgba(0, 245, 255, 0.35);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 0 32px rgba(0, 245, 255, 0.22);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .scanner-pad.scanning {
+      transform: scale(0.96);
+      box-shadow: 0 0 42px rgba(255, 0, 127, 0.65);
+      border-color: var(--magenta);
+    }
+    .scanner-ring {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      transform: rotate(-90deg);
+    }
+    .scanner-ring circle {
+      fill: none;
+      stroke-width: 4;
+    }
+    .scanner-ring .bg { stroke: rgba(255, 255, 255, 0.1); }
+    .scanner-ring .fg {
+      stroke: var(--cyan);
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke 0.2s;
+    }
+    .scanner-pad.scanning .scanner-ring .fg { stroke: var(--magenta); }
+    .scanner-beam {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: scan-move 1.8s ease-in-out infinite;
+    }
+    @keyframes scan-move {
+      0%, 100% { top: 24%; opacity: 0.35; }
+      50% { top: 76%; opacity: 1; }
+    }
+    .scanner-pct {
+      font-family: var(--hud);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--yellow);
+    }
+
+    /* ============================================================
+       STATE 2: CYBER-HUD COMMAND DECK
+       ============================================================ */
+    #state-hud {
+      display: none;
+      position: relative;
+      z-index: 10;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 20px 16px 76px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #state-hud.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hologram 3D Heart + Oscilloscope Grid */
+    .holo-core-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (min-width: 500px) {
+      .holo-core-grid { grid-template-columns: 190px 1fr; }
+    }
+    .holo-canvas-box {
+      position: relative;
+      height: 180px;
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      background: radial-gradient(circle at center, rgba(255, 0, 127, 0.14), rgba(3, 5, 14, 0.95));
+      overflow: hidden;
+    }
+    #heart3d-canvas { width: 100%; height: 100%; display: block; }
+    .ekg-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #ekg-canvas {
+      width: 100%;
+      height: 76px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      display: block;
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .metric-cell {
+      padding: 8px 6px;
+      background: rgba(0, 245, 255, 0.05);
+      border: 1px solid rgba(0, 245, 255, 0.2);
+      text-align: center;
+    }
+    .metric-cell small { display: block; font-size: 7.5px; color: var(--muted); }
+    .metric-cell strong { font-family: var(--hud); font-size: 12px; color: var(--cyan); }
+
+    /* Holo Memory Prism */
+    .cam-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cam-tab {
+      font-family: var(--hud);
+      font-size: 8.5px;
+      padding: 8px 4px;
+      background: rgba(0, 0, 0, 0.5);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+    .cam-tab.active {
+      color: #02050a;
+      background: var(--cyan);
+      border-color: var(--cyan);
+      font-weight: 700;
+    }
+    .holo-frame {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 2px solid var(--cyan);
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      background: #050814;
+    }
+    .holo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.3s ease, transform 0.4s ease;
+    }
+    .holo-frame.glitch-mode img {
+      filter: contrast(1.4) saturate(1.85) hue-rotate(-22deg);
+      transform: scale(1.04);
+    }
+    .holo-hud-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 35%, rgba(0,0,0,0.72) 100%);
+      font-size: 9px;
+    }
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--magenta);
+      font-family: var(--hud);
+      font-weight: 700;
+    }
+
+    /* Firewall Breach 3x3 Reflex Game */
+    .breach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .breach-node {
+      height: 66px;
+      background: rgba(0, 245, 255, 0.04);
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      color: var(--muted);
+      font-family: var(--hud);
+      font-size: 11px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.12s;
+    }
+    .breach-node.target {
+      background: rgba(255, 0, 127, 0.28);
+      border-color: var(--magenta);
+      color: #fff;
+      font-size: 22px;
+      box-shadow: 0 0 22px rgba(255, 0, 127, 0.65);
+      transform: scale(1.03);
+    }
+    .breach-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .breach-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--yellow));
+      transition: width 0.2s ease;
+    }
+
+    /* Interactive Terminal LOVE_COMPILER.exe */
+    .term-log {
+      background: #02050c;
+      border: 1px solid rgba(0, 255, 136, 0.35);
+      padding: 12px;
+      height: 150px;
+      overflow-y: auto;
+      font-size: 11.5px;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+    .term-log p { margin-bottom: 6px; }
+    .term-log .cmd-echo { color: var(--cyan); }
+    .term-log .love-out { color: #ff85c8; }
+    .cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cmd-chip {
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      background: rgba(0, 245, 255, 0.1);
+      border: 1px solid rgba(0, 245, 255, 0.4);
+      color: var(--cyan);
+      cursor: pointer;
+    }
+    .cmd-chip:hover { background: var(--cyan); color: #000; }
+    .term-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .term-input {
+      flex: 1;
+      padding: 10px 12px;
+      background: #030712;
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+  <div class="cyber-vignette" aria-hidden="true"></div>
+  <div class="flash-layer" id="flash-layer" aria-hidden="true"></div>
+
+  <!-- TOP SYSTEM BAR -->
+  <header class="sys-bar">
+    <div class="sys-bar-inner">
+      <div class="sys-brand">
+        <span class="sys-dot" aria-hidden="true"></span>
+        <span>NEURAL_LOVE.OS // 2077</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="cyber-clock" style="color:var(--yellow);">00:00:00</span>
+        <button type="button" class="synth-pill" id="synth-btn">♫ SYNTH: OFF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       STATE 1: BIOMETRIC HOLD-TO-SCAN SECURITY GATE
+       ============================================================ -->
+  <section id="state-lock">
+    <p class="lock-hero-label">CLASSIFIED TRANSMISSION // LEVEL OMEGA</p>
+    <h1 class="lock-title glitch" data-text="NEURAL GIFT LOCKED">NEURAL GIFT LOCKED</h1>
+
+    <div class="boot-box" id="boot-box"></div>
+
+    <div class="scanner-stage">
+      <div class="scanner-pad" id="scanner-pad" role="button" tabindex="0" aria-label="Tahan sidik jari untuk membuka kado">
+        <svg class="scanner-ring" viewBox="0 0 156 156">
+          <circle class="bg" cx="78" cy="78" r="70" />
+          <circle class="fg" id="scan-circle" cx="78" cy="78" r="70" />
+        </svg>
+        <div class="scanner-beam" aria-hidden="true"></div>
+        <!-- Stylized SVG Fingerprint -->
+        <svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--cyan);">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+          <path d="M2 12a10 10 0 0 1 18-6"/>
+          <path d="M2 16h.01"/>
+          <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+          <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+        </svg>
+      </div>
+      <div class="scanner-pct" id="scanner-status">TAHAN SIDIK JARI 1.2 DETIK [ 0% ]</div>
+      <button type="button" class="cyber-btn ghost" id="quick-decrypt-btn">⚡ QUICK DECRYPT BYPASS</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STATE 2: CYBER-HUD COMMAND DECK
+       ============================================================ -->
+  <main id="state-hud">
+    <!-- Banner -->
+    <div style="text-align:center;margin-bottom:20px;">
+      <span style="display:inline-block;padding:4px 12px;border:1px solid var(--green);color:var(--green);font-size:9px;letter-spacing:0.22em;margin-bottom:8px;">
+        ACCESS GRANTED • BIOMETRIC MATCH 99.98%
+      </span>
+      <h2 class="lock-title glitch" id="hud-headline" data-text="HAPPY LEVEL UP, AULIA" style="margin-bottom:4px;">HAPPY LEVEL UP, AULIA</h2>
+      <p style="font-size:11.5px;color:var(--muted);">Payload terenkripsi berhasil didekripsi khusus untuk manusia paling spesial di Night City.</p>
+    </div>
+
+    <!-- MODULE 1: 3D HOLOGRAM HEART + LIVE EKG OSCILLOSCOPE -->
+    <section class="cyber-panel magenta">
+      <div class="panel-head">
+        <span>01 // HOLOGRAM HEART CORE</span>
+        <span class="tag-y">REALTIME 3D WIREFRAME</span>
+      </div>
+      <div class="holo-core-grid">
+        <div class="holo-canvas-box">
+          <canvas id="heart3d-canvas" width="220" height="180"></canvas>
+        </div>
+        <div class="ekg-box">
+          <div style="font-size:10px;color:var(--green);">LIVE HEARTBEAT SIGNAL // WHEN SEEING YOU</div>
+          <canvas id="ekg-canvas" width="320" height="76"></canvas>
+          <div class="metric-row">
+            <div class="metric-cell"><small>SYNC</small><strong>99.9%</strong></div>
+            <div class="metric-cell"><small>HEART</small><strong style="color:var(--magenta);">108 BPM</strong></div>
+            <div class="metric-cell"><small>STATUS</small><strong style="color:var(--green);">SOULMATE</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: HOLOGRAPHIC MEMORY PRISM -->
+    <section class="cyber-panel">
+      <div class="panel-head">
+        <span>02 // SURVEILLANCE MEMORY PRISM</span>
+        <button type="button" class="cmd-chip" id="glitch-toggle-btn">RGB GLITCH: OFF</button>
+      </div>
+      <div class="cam-tabs" id="cam-tabs"></div>
+      <div class="holo-frame" id="holo-frame">
+        <img id="holo-img" src="" alt="Holo memory" />
+        <div class="holo-hud-overlay">
+          <div style="display:flex;justify-content:space-between;">
+            <span class="rec-badge">● REC // <span id="holo-cam-id">CAM_01</span></span>
+            <span style="color:var(--cyan);">ISO 2077</span>
+          </div>
+          <div>
+            <div id="holo-cap-title" style="font-family:var(--hud);font-size:13px;color:#fff;"></div>
+            <div id="holo-cap-desc" style="font-size:11px;color:#d6e4ff;margin-top:3px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: FIREWALL BREACH REFLEX MINI-GAME -->
+    <section class="cyber-panel yellow">
+      <div class="panel-head">
+        <span>03 // FIREWALL_BREACH.exe</span>
+        <span class="tag-y" id="breach-timer">READY // 0%</span>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+        Tap node 💖 yang menyala secepat mungkin untuk meretas 100% file cinta rahasia!
+      </p>
+      <div class="breach-bar"><div class="breach-fill" id="breach-fill"></div></div>
+      <div class="breach-grid" id="breach-grid"></div>
+      <div id="breach-msg" style="font-size:12px;color:var(--green);min-height:22px;margin-bottom:10px;"></div>
+      <button type="button" class="cyber-btn yellow" id="breach-start-btn" style="width:100%;">⚡ MULAI HACK FIREWALL</button>
+    </section>
+
+    <!-- MODULE 4: INTERACTIVE TERMINAL LOVE_COMPILER.exe -->
+    <section class="cyber-panel">
+      <div class="panel-head">
+        <span>04 // LOVE_COMPILER.exe TERMINAL</span>
+        <span class="tag-y">INTERACTIVE SHELL</span>
+      </div>
+      <div class="term-log" id="term-log">
+        <p>&gt; LOVE_COMPILER v2.077 siap. Klik command di bawah atau ketik manual:</p>
+      </div>
+      <div class="cmd-chips">
+        <button type="button" class="cmd-chip" data-cmd="/gombal">/gombal</button>
+        <button type="button" class="cmd-chip" data-cmd="/janji">/janji</button>
+        <button type="button" class="cmd-chip" data-cmd="/alasan">/alasan</button>
+        <button type="button" class="cmd-chip" data-cmd="/hug">/hug</button>
+        <button type="button" class="cmd-chip" data-cmd="/stats">/stats</button>
+      </div>
+      <form class="term-input-row" id="term-form">
+        <input type="text" class="term-input" id="term-input" placeholder="Ketik /gombal atau pesan..." autocomplete="off" />
+        <button type="submit" class="cyber-btn">RUN</button>
+      </form>
+    </section>
+
+    <!-- MODULE 5: FINAL CLASSIFIED MESSAGE -->
+    <section class="cyber-panel magenta" style="text-align:center;">
+      <div class="panel-head">
+        <span>05 // DECRYPTED FINAL TRANSMISSION</span>
+        <span class="tag-y">VERIFIED</span>
+      </div>
+      <p id="final-msg" style="font-size:13px;line-height:1.8;color:#eef4ff;white-space:pre-line;margin-bottom:18px;"></p>
+      <a id="wa-uplink" href="#" target="_blank" rel="noopener noreferrer" class="cyber-btn pink" style="width:100%;">
+        📡 KIRIM BALASAN KE PLAYER 1 (WHATSAPP)
+      </a>
+    </section>
+  </main>
+
+  <script>
+    /* ============================================================
+       CUSTOMIZATION CONFIG (EDIT MUDAH UNTUK SETIAP KLIEN!)
+       ============================================================ */
+    const GIFT_CONFIG = {
+      recipientName: "AULIA PUTRI",
+      headline: "HAPPY LEVEL UP, AULIA",
+      whatsappNumber: "6285722645928",
+      bootLines: [
+        "> INITIALIZING NEURAL_LOVE KERNEL v2.077... [OK]",
+        "> BYPASSING HEART FIREWALL (PORT 143)... [OPEN]",
+        "> TARGET SOUL DETECTED: AULIA PUTRI",
+        "> AWAITING BIOMETRIC FINGERPRINT CONFIRMATION..."
+      ],
+      cameras: [
+        { id: "CAM_01", title: "FIRST SPARK ARCHIVE", desc: "Detik pertama sinyal hati kita terkoneksi tanpa latency.", img: "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=800&q=80" },
+        { id: "CAM_02", title: "NEON SUNSET PROTOCOL", desc: "Langit senja + senyum kamu = kombinasi visual paling mematikan.", img: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80" },
+        { id: "CAM_03", title: "MIDNIGHT FOOD MISSION", desc: "Operasi rahasia jajan tengah malam yang selalu sukses bikin happy.", img: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80" },
+        { id: "CAM_04", title: "FUTURE TIMELINE 2077", desc: "Target jangka panjang: tetap satu server dan satu tim selamanya.", img: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80" }
+      ],
+      breachReward: "🔓 SECRET DECRYPTED: Kamu berhak klaim 1x Traktiran Kencan Cyber-Night + Kopi/Matcha Favorit tanpa syarat! 💖",
+      finalMessage:
+        "Di antara miliaran sinyal di dunia yang bising ini, frekuensimu adalah satu-satunya yang selalu bikin sistemku tenang.\n\nSelamat hari spesial! Terima kasih sudah jadi partner paling keren, paling tulus, dan paling tak tergantikan di hidupku. Stay glowing forever ⚡💖"
+    };
+
+    /* ============================================================
+       SYNTHWAVE WEB AUDIO ENGINE
+       ============================================================ */
+    let actx = null;
+    let synthOn = false;
+    let synthTimer = null;
+    let sStep = 0;
+    const ARP = [110, 164.81, 220, 261.63, 220, 164.81, 130.81, 196, 261.63, 329.63, 261.63, 196];
+
+    function getAudio() {
+      if (!actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) actx = new AC();
+      }
+      if (actx && actx.state === "suspended") actx.resume();
+      return actx;
+    }
+
+    function cyberTone(freq, dur = 0.09, type = "sawtooth", vol = 0.05) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1400, t);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    document.getElementById("synth-btn").addEventListener("click", () => {
+      synthOn = !synthOn;
+      const b = document.getElementById("synth-btn");
+      b.classList.toggle("active", synthOn);
+      b.textContent = synthOn ? "♫ SYNTH: ON" : "♫ SYNTH: OFF";
+      if (synthOn) {
+        getAudio();
+        synthTimer = setInterval(() => {
+          const f = ARP[sStep % ARP.length];
+          cyberTone(f, 0.16, "sawtooth", 0.038);
+          if (sStep % 4 === 0) cyberTone(f * 2, 0.22, "triangle", 0.03);
+          sStep++;
+        }, 175);
+      } else {
+        clearInterval(synthTimer);
+      }
+    });
+
+    /* ============================================================
+       MATRIX RAIN CANVAS + CLOCK
+       ============================================================ */
+    const mCanvas = document.getElementById("matrix-canvas");
+    const mCtx = mCanvas.getContext("2d");
+    let cols = [], fontSize = 14;
+    function resizeMatrix() {
+      mCanvas.width = window.innerWidth;
+      mCanvas.height = window.innerHeight;
+      cols = Array(Math.floor(mCanvas.width / fontSize)).fill(1);
+    }
+    window.addEventListener("resize", resizeMatrix);
+    resizeMatrix();
+
+    const CHARS = "01LOVE♥★2077XY$";
+    setInterval(() => {
+      mCtx.fillStyle = "rgba(3, 3, 10, 0.12)";
+      mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+      mCtx.font = fontSize + "px monospace";
+      for (let i = 0; i < cols.length; i++) {
+        const ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+        mCtx.fillStyle = i % 7 === 0 ? "#ff007f" : "#00f5ff";
+        mCtx.fillText(ch, i * fontSize, cols[i] * fontSize);
+        if (cols[i] * fontSize > mCanvas.height && Math.random() > 0.975) cols[i] = 0;
+        cols[i]++;
+      }
+    }, 65);
+
+    function tickClock() {
+      const now = new Date();
+      document.getElementById("cyber-clock").textContent = now.toLocaleTimeString("en-GB", { hour12: false });
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    /* ============================================================
+       STATE 1: BOOT SEQUENCE + BIOMETRIC HOLD-TO-SCAN
+       ============================================================ */
+    const bootBox = document.getElementById("boot-box");
+    GIFT_CONFIG.bootLines.forEach((line, i) => {
+      const div = document.createElement("div");
+      div.className = "boot-line";
+      div.textContent = line;
+      bootBox.appendChild(div);
+      setTimeout(() => div.classList.add("show"), 260 + i * 380);
+    });
+
+    const scannerPad = document.getElementById("scanner-pad");
+    const scanCircle = document.getElementById("scan-circle");
+    const scanStatus = document.getElementById("scanner-status");
+    let scanProgress = 0;
+    let scanInterval = null;
+    let unlocked = false;
+
+    function unlockHud() {
+      if (unlocked) return;
+      unlocked = true;
+      clearInterval(scanInterval);
+      [440, 554.37, 659.25, 880].forEach((f, i) => setTimeout(() => cyberTone(f, 0.14, "triangle", 0.07), i * 65));
+      const fl = document.getElementById("flash-layer");
+      fl.classList.add("boom");
+      setTimeout(() => {
+        document.getElementById("state-lock").style.display = "none";
+        document.getElementById("state-hud").classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 180);
+    }
+
+    function startScan(e) {
+      e.preventDefault();
+      if (unlocked) return;
+      scannerPad.classList.add("scanning");
+      clearInterval(scanInterval);
+      scanInterval = setInterval(() => {
+        scanProgress = Math.min(100, scanProgress + 4);
+        scanCircle.style.strokeDashoffset = String(440 - (440 * scanProgress) / 100);
+        scanStatus.textContent = `SCANNING HEARTBEAT... [ ${scanProgress}% ]`;
+        if (scanProgress % 12 === 0) cyberTone(320 + scanProgress * 5, 0.05, "sine", 0.045);
+        if (scanProgress >= 100) unlockHud();
+      }, 45);
+    }
+    function stopScan() {
+      if (unlocked) return;
+      scannerPad.classList.remove("scanning");
+      clearInterval(scanInterval);
+      scanInterval = setInterval(() => {
+        scanProgress = Math.max(0, scanProgress - 6);
+        scanCircle.style.strokeDashoffset = String(440 - (440 * scanProgress) / 100);
+        scanStatus.textContent = `TAHAN SIDIK JARI 1.2 DETIK [ ${scanProgress}% ]`;
+        if (scanProgress <= 0) clearInterval(scanInterval);
+      }, 30);
+    }
+
+    scannerPad.addEventListener("pointerdown", startScan);
+    window.addEventListener("pointerup", stopScan);
+    window.addEventListener("pointercancel", stopScan);
+    document.getElementById("quick-decrypt-btn").addEventListener("click", unlockHud);
+
+    /* ============================================================
+       HYDRATE HUD TEXT
+       ============================================================ */
+    const hl = document.getElementById("hud-headline");
+    hl.textContent = GIFT_CONFIG.headline;
+    hl.setAttribute("data-text", GIFT_CONFIG.headline);
+    document.getElementById("final-msg").textContent = GIFT_CONFIG.finalMessage;
+    document.getElementById("wa-uplink").href =
+      `https://wa.me/${GIFT_CONFIG.whatsappNumber}?text=${encodeURIComponent("Keren banget Neural OS Cyberpunk-nya!! Aku udah decrypt semua pesannya ⚡💖")}`;
+
+    /* ============================================================
+       MODULE 1: 3D WIREFRAME ROTATING HOLOGRAM HEART + EKG CANVAS
+       ============================================================ */
+    const hCanvas = document.getElementById("heart3d-canvas");
+    const hCtx = hCanvas.getContext("2d");
+    const heartPts = [];
+    for (let u = 0; u < Math.PI * 2; u += 0.2) {
+      const x = 16 * Math.pow(Math.sin(u), 3);
+      const y = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
+      heartPts.push({ x, y, z: 0 });
+      heartPts.push({ x: x * 0.72, y: y * 0.72, z: 5.5 });
+      heartPts.push({ x: x * 0.72, y: y * 0.72, z: -5.5 });
+    }
+
+    let hAngle = 0;
+    function drawHeart3D() {
+      const w = hCanvas.width, h = hCanvas.height;
+      hCtx.clearRect(0, 0, w, h);
+      hAngle += 0.025;
+      const cosA = Math.cos(hAngle), sinA = Math.sin(hAngle);
+
+      // Base holo rings
+      hCtx.strokeStyle = "rgba(0, 245, 255, 0.25)";
+      hCtx.beginPath();
+      hCtx.ellipse(w / 2, h - 18, 62, 12, 0, 0, Math.PI * 2);
+      hCtx.stroke();
+
+      const projected = heartPts.map(p => {
+        const rx = p.x * cosA - p.z * sinA;
+        const rz = p.x * sinA + p.z * cosA;
+        const scale = 3.9 * (60 / (60 + rz));
+        return { x: w / 2 + rx * scale, y: h / 2 - 6 + p.y * scale, z: rz };
+      });
+
+      // Draw wireframe connections
+      hCtx.lineWidth = 1.1;
+      for (let i = 0; i < projected.length - 3; i += 3) {
+        const a = projected[i], b = projected[i + 3];
+        hCtx.strokeStyle = "rgba(255, 0, 127, 0.75)";
+        hCtx.beginPath(); hCtx.moveTo(a.x, a.y); hCtx.lineTo(b.x, b.y); hCtx.stroke();
+        hCtx.strokeStyle = "rgba(0, 245, 255, 0.55)";
+        hCtx.beginPath(); hCtx.moveTo(a.x, a.y); hCtx.lineTo(projected[i + 1].x, projected[i + 1].y); hCtx.stroke();
+      }
+      // Glowing vertices
+      projected.forEach((pt, idx) => {
+        hCtx.fillStyle = idx % 3 === 0 ? "#ff007f" : "#00f5ff";
+        hCtx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3);
+      });
+      requestAnimationFrame(drawHeart3D);
+    }
+    drawHeart3D();
+
+    // Live Heartbeat Oscilloscope
+    const eCanvas = document.getElementById("ekg-canvas");
+    const eCtx = eCanvas.getContext("2d");
+    let ePhase = 0;
+    function drawEkg() {
+      const w = eCanvas.width, h = eCanvas.height;
+      eCtx.fillStyle = "rgba(2, 6, 14, 0.25)";
+      eCtx.fillRect(0, 0, w, h);
+      eCtx.strokeStyle = "#00ff88";
+      eCtx.lineWidth = 2;
+      eCtx.beginPath();
+      for (let x = 0; x < w; x += 2) {
+        const t = ((x + ePhase) % 90) / 90;
+        let y = h / 2;
+        if (t > 0.35 && t < 0.42) y -= 8;
+        else if (t >= 0.44 && t < 0.48) y += 10;
+        else if (t >= 0.48 && t < 0.53) y -= 28;
+        else if (t >= 0.53 && t < 0.58) y += 18;
+        else if (t >= 0.62 && t < 0.72) y -= 7;
+        if (x === 0) eCtx.moveTo(x, y);
+        else eCtx.lineTo(x, y);
+      }
+      eCtx.stroke();
+      ePhase += 2.2;
+      requestAnimationFrame(drawEkg);
+    }
+    drawEkg();
+
+    /* ============================================================
+       MODULE 2: HOLOGRAPHIC MEMORY PRISM
+       ============================================================ */
+    const camTabs = document.getElementById("cam-tabs");
+    function selectCam(idx) {
+      const c = GIFT_CONFIG.cameras[idx];
+      document.getElementById("holo-img").src = c.img;
+      document.getElementById("holo-cam-id").textContent = c.id;
+      document.getElementById("holo-cap-title").textContent = c.title;
+      document.getElementById("holo-cap-desc").textContent = c.desc;
+      camTabs.querySelectorAll(".cam-tab").forEach((b, i) => b.classList.toggle("active", i === idx));
+      cyberTone(540 + idx * 60, 0.06, "triangle", 0.04);
+    }
+    GIFT_CONFIG.cameras.forEach((c, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cam-tab" + (idx === 0 ? " active" : "");
+      b.textContent = c.id;
+      b.addEventListener("click", () => selectCam(idx));
+      camTabs.appendChild(b);
+    });
+    selectCam(0);
+
+    let glitchOn = false;
+    document.getElementById("glitch-toggle-btn").addEventListener("click", (e) => {
+      glitchOn = !glitchOn;
+      document.getElementById("holo-frame").classList.toggle("glitch-mode", glitchOn);
+      e.target.textContent = glitchOn ? "RGB GLITCH: ON" : "RGB GLITCH: OFF";
+      cyberTone(glitchOn ? 780 : 320, 0.07, "sawtooth", 0.04);
+    });
+
+    /* ============================================================
+       MODULE 3: FIREWALL_BREACH.exe REFLEX MINI-GAME
+       ============================================================ */
+    const bGrid = document.getElementById("breach-grid");
+    const bNodes = [];
+    for (let i = 0; i < 9; i++) {
+      const n = document.createElement("button");
+      n.type = "button";
+      n.className = "breach-node";
+      n.textContent = `0${i + 1}`;
+      n.addEventListener("click", () => hitNode(i));
+      bGrid.appendChild(n);
+      bNodes.push(n);
+    }
+
+    let bRunning = false, bScore = 0, bTime = 15, bActiveIdx = -1, bClock = null, bHop = null;
+    function setRandomNode() {
+      bNodes.forEach((n, i) => { n.classList.remove("target"); n.textContent = `0${i + 1}`; });
+      bActiveIdx = Math.floor(Math.random() * 9);
+      bNodes[bActiveIdx].classList.add("target");
+      bNodes[bActiveIdx].textContent = "💖";
+    }
+    function hitNode(idx) {
+      if (!bRunning || idx !== bActiveIdx) return;
+      bScore = Math.min(100, bScore + 15);
+      document.getElementById("breach-fill").style.width = bScore + "%";
+      document.getElementById("breach-timer").textContent = `${bTime}s // ${bScore}%`;
+      cyberTone(660 + bScore * 4, 0.07, "triangle", 0.06);
+      if (bScore >= 100) {
+        stopBreach(true);
+      } else {
+        setRandomNode();
+      }
+    }
+    function stopBreach(won) {
+      bRunning = false;
+      clearInterval(bClock);
+      clearInterval(bHop);
+      bNodes.forEach((n, i) => { n.classList.remove("target"); n.textContent = `0${i + 1}`; });
+      document.getElementById("breach-msg").textContent = won
+        ? GIFT_CONFIG.breachReward
+        : "⚠ WAKTU HABIS! Klik tombol di bawah untuk retas ulang!";
+      if (won) [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => cyberTone(f, 0.14, "triangle", 0.07), i * 80));
+    }
+    document.getElementById("breach-start-btn").addEventListener("click", () => {
+      bRunning = true;
+      bScore = 0;
+      bTime = 15;
+      document.getElementById("breach-fill").style.width = "0%";
+      document.getElementById("breach-msg").textContent = "HACKING IN PROGRESS... Tap node 💖 secepatnya!";
+      document.getElementById("breach-timer").textContent = "15s // 0%";
+      setRandomNode();
+      clearInterval(bClock); clearInterval(bHop);
+      bHop = setInterval(() => { if (bRunning) setRandomNode(); }, 950);
+      bClock = setInterval(() => {
+        bTime--;
+        document.getElementById("breach-timer").textContent = `${bTime}s // ${bScore}%`;
+        if (bTime <= 0) stopBreach(false);
+      }, 1000);
+    });
+
+    /* ============================================================
+       MODULE 4: INTERACTIVE TERMINAL LOVE_COMPILER.exe
+       ============================================================ */
+    const RESPONSES = {
+      "/gombal": [
+        "SYSTEM ALERT: Kalau senyummu adalah bug, aku nggak bakal pernah mau fix selamanya 💖",
+        "DIAGNOSTIC: Kamu bukan Wi-Fi, tapi setiap dekat kamu koneksi hatiku langsung 5G Full Bar ⚡",
+        "LOG: Di tahun 2077 semua bisa di-upgrade, kecuali kamu—karena kamu udah versi paling sempurna."
+      ],
+      "/janji": [
+        "PROTOCOL_LOCKED: Janji bakal selalu ada buat dengerin ceritamu, jajan bareng, dan dukung semua mimpimu 🤝💖"
+      ],
+      "/alasan": [
+        "TOP 3 REASONS: (1) Tawa kamu nular banget, (2) Perhatian kecilmu selalu bikin tenang, (3) Kamu jadi dirimu sendiri ✨"
+      ],
+      "/hug": [
+        "TRANSMITTING VIRTUAL HUG... [██████████] 100% DELIVERED! 🤗💞 (Klaim peluk aslinya pas ketemu ya!)"
+      ],
+      "/stats": [
+        `RECIPIENT: ${GIFT_CONFIG.recipientName} | CUTENESS: OVERFLOW (∞) | LOYALTY: 100% | COMPATIBILITY: 99.98%`
+      ]
+    };
+
+    const termLog = document.getElementById("term-log");
+    function runCmd(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      const pCmd = document.createElement("p");
+      pCmd.className = "cmd-echo";
+      pCmd.textContent = "$ " + raw;
+      termLog.appendChild(pCmd);
+
+      const pool = RESPONSES[cmd];
+      const out = pool
+        ? pool[Math.floor(Math.random() * pool.length)]
+        : `> Pesan "${raw}" diterima! Server mengonfirmasi: Player 1 sayang kamu 3000% ⚡💖`;
+      const pOut = document.createElement("p");
+      pOut.className = "love-out";
+      pOut.textContent = out;
+      termLog.appendChild(pOut);
+      termLog.scrollTop = termLog.scrollHeight;
+      cyberTone(720, 0.06, "triangle", 0.045);
+    }
+
+    document.querySelectorAll(".cmd-chip[data-cmd]").forEach(btn => {
+      btn.addEventListener("click", () => runCmd(btn.dataset.cmd));
+    });
+    document.getElementById("term-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("term-input");
+      runCmd(inp.value);
+      inp.value = "";
+    });
+  </script>
+</body>
+</html>

@@ -25,7 +25,6 @@ import {
   FAQS,
   ORDER_STEPS,
   SITE_CONFIG,
-  TESTIMONIALS,
   type CatalogCategory,
   type CatalogItem,
 } from "@/data/catalog";
@@ -37,6 +36,7 @@ export default function CatalogExperience() {
   const [previewItem, setPreviewItem] = useState<CatalogItem | null>(null);
   const [previewDevice, setPreviewDevice] = useState<"mobile" | "desktop">("mobile");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [copiedOrder, setCopiedOrder] = useState<boolean>(false);
 
   // Quick Order Builder state
   const [selectedThemeId, setSelectedThemeId] = useState<string>(CATALOG_ITEMS[0].id);
@@ -49,25 +49,26 @@ export default function CatalogExperience() {
     return CATALOG_ITEMS.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
 
-  const getThemeWaLink = (themeTitle: string) => {
-    const text = encodeURIComponent(
-      `Halo kak, saya tertarik pesan Website Kado Tema "${themeTitle}". Boleh info detail dan cara kirim fotonya?`
-    );
-    return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${text}`;
-  };
-
-  const quickOrderWaLink = useMemo(() => {
+  const quickOrderText = useMemo(() => {
     const theme = CATALOG_ITEMS.find((t) => t.id === selectedThemeId) ?? CATALOG_ITEMS[0];
     const lines = [
-      `Halo kak, saya mau pesan Website Kado Digital:`,
+      `Halo Bye-Do, saya mau pesan Website Kado Digital:`,
       `• Tema: ${theme.title} (${theme.promoPrice})`,
       `• Acara: ${occasion}`,
       recipientName.trim() ? `• Untuk: ${recipientName.trim()}` : null,
       songRequest.trim() ? `• Request Lagu / Catatan: ${songRequest.trim()}` : null,
       `Boleh dibantu prosesnya?`,
     ].filter(Boolean);
-    return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+    return lines.join("\n");
   }, [selectedThemeId, occasion, recipientName, songRequest]);
+
+  const handleQuickOrderCopy = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(quickOrderText).catch(() => {});
+      setCopiedOrder(true);
+      setTimeout(() => setCopiedOrder(false), 3000);
+    }
+  };
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -80,14 +81,9 @@ export default function CatalogExperience() {
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-foreground/20 bg-card transition-colors group-hover:bg-foreground group-hover:text-background">
               <Heart className="h-3.5 w-3.5" />
             </span>
-            <div className="leading-tight">
-              <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.22em]">
-                {SITE_CONFIG.brandName}
-              </span>
-              <span className="block text-[10px] text-muted-foreground">
-                by Ilyas Digital
-              </span>
-            </div>
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.22em]">
+              {SITE_CONFIG.brandName}
+            </span>
           </a>
 
           <nav className="hidden items-center gap-7 text-xs font-medium text-foreground/70 md:flex">
@@ -109,9 +105,7 @@ export default function CatalogExperience() {
           </nav>
 
           <a
-            href={`https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-              "Halo kak, saya mau konsultasi dulu soal website kado anniversary digital!"
-            )}`}
+            href={SITE_CONFIG.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-background transition-all hover:opacity-90 active:scale-95"
@@ -350,7 +344,7 @@ export default function CatalogExperience() {
                     </button>
 
                     <a
-                      href={getThemeWaLink(item.title)}
+                      href={SITE_CONFIG.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-1 rounded-full bg-foreground px-3 py-2.5 font-mono text-[11px] font-semibold text-background transition-all hover:opacity-90 active:scale-95"
@@ -561,60 +555,33 @@ export default function CatalogExperience() {
                 </div>
 
                 <a
-                  href={quickOrderWaLink}
+                  href={SITE_CONFIG.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleQuickOrderCopy}
                   className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-background transition-all hover:opacity-90 active:scale-[0.99]"
                 >
-                  <span>Kirim Pesanan ke WhatsApp</span>
+                  <span>
+                    {copiedOrder
+                      ? "Format Disalin! Membuka WhatsApp..."
+                      : "Salin Format & Chat WhatsApp"}
+                  </span>
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
+                <p className="text-center text-[11px] text-muted-foreground">
+                  Format pesanan otomatis tersalin — tinggal tempel (paste) di chat WhatsApp Bye-Do.
+                </p>
               </div>
             </div>
           </div>
         </section>
 
         {/* ================================================================= */}
-        {/* 6. TESTIMONI PEMBELI                                              */}
-        {/* ================================================================= */}
-        <section className="px-5 py-16 sm:px-10 sm:py-24 lg:px-16">
-          <div className="mx-auto max-w-7xl">
-            <div className="text-center">
-              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
-                Cerita Mereka
-              </p>
-              <h2 className="mt-2 font-serif text-4xl tracking-[-0.03em] sm:text-5xl">
-                Reaksi Pasangan yang Sudah Terima
-              </h2>
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {TESTIMONIALS.map((t, idx) => (
-                <blockquote
-                  key={idx}
-                  className="flex flex-col justify-between rounded-2xl border border-foreground/12 bg-card p-7"
-                >
-                  <p className="text-sm leading-relaxed text-foreground/80">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-6 border-t border-foreground/10 pt-4">
-                    <p className="text-sm font-bold text-foreground">{t.name}</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t.occasion}
-                    </p>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 7. FAQ ACCORDION                                                  */}
+        {/* 6. FAQ ACCORDION                                                  */}
         {/* ================================================================= */}
         <section
           id="faq"
-          className="scroll-mt-20 border-t border-foreground/10 px-5 py-16 sm:px-10 sm:py-24 lg:px-16"
+          className="scroll-mt-20 px-5 py-16 sm:px-10 sm:py-24 lg:px-16"
         >
           <div className="mx-auto max-w-3xl">
             <div className="text-center">
@@ -693,9 +660,7 @@ export default function CatalogExperience() {
               <ExternalLink className="h-3 w-3" />
             </a>
             <a
-              href={`https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-                "Halo bro, mau tanya pembuatan website kado atau project custom!"
-              )}`}
+              href={SITE_CONFIG.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90"
@@ -776,7 +741,7 @@ export default function CatalogExperience() {
                 </a>
 
                 <a
-                  href={getThemeWaLink(previewItem.title)}
+                  href={SITE_CONFIG.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded-full bg-foreground px-3.5 py-1.5 font-mono text-[11px] font-semibold text-background hover:opacity-90"

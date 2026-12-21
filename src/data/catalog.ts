@@ -16,9 +16,11 @@ export interface CatalogItem {
 }
 
 export const SITE_CONFIG = {
-  brandName: "Kado Digital Studio",
+  brandName: "Bye-Do",
   creatorName: "Muhammad Ilyas Satria Fauzan",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "6285722645928",
+  whatsappUrl:
+    process.env.NEXT_PUBLIC_WHATSAPP_URL ||
+    "https://wa.me/message/J2Q6Q4W7LXZ7H1",
   portfolioUrl:
     process.env.NEXT_PUBLIC_PORTFOLIO_URL ||
     "https://www.muhammadilyassatriafauzan.web.id",
@@ -170,27 +172,6 @@ export const COMPARISON_POINTS = [
     aspect: "Biaya",
     ordinary: "Ratusan ribu untuk barang generik yang sama dengan orang lain.",
     digital: "Mulai Rp 30.000 sudah 100% personal dengan foto, cerita, dan lagu kalian.",
-  },
-];
-
-export const TESTIMONIALS = [
-  {
-    name: "Rizky & Nabila",
-    occasion: "Anniversary ke-2 · Aesthetic Minimalis",
-    quote:
-      "H-1 baru sadar belum siapin kado, untung nemu ini. Pas aku kirim link-nya jam 12 malam, dia langsung nangis haru pas gosok kupon dan denger lagu favorit kita.",
-  },
-  {
-    name: "Dimas A.",
-    occasion: "Ulang Tahun Pasangan · Retro 8-Bit",
-    quote:
-      "Seru banget beneran bisa dimainin kayak Game Boy di HP! Cewekku sampai mainin gacha cintanya berkali-kali dan di-screenrecord ke story IG.",
-  },
-  {
-    name: "Fajar & Putri",
-    occasion: "LDR Jakarta–Surabaya · Blox 3D Mabar",
-    quote:
-      "Karena lagi LDR nggak bisa ketemu pas ultah, kita mabar masuk rumah 3D bareng buat tiup lilin virtual. Effort-nya berasa banget padahal harganya ramah kantong.",
   },
 ];
 

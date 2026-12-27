@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Paw &amp; Purr Cafe • Kado Interaktif Mochi &amp; Boba</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Gaegu:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-cream: #fff8f3;
+      --bg-dot: #ffdce5;
+      --card: #ffffff;
+      --card-soft: #fff1f5;
+      --accent: #ff7aa2;
+      --accent-deep: #e85582;
+      --accent-soft: #ffd6e3;
+      --butter: #ffd97d;
+      --butter-soft: #fff3cf;
+      --mint: #98e2c6;
+      --ink: #4a3228;
+      --ink-muted: #8a6d60;
+      --outline: #4a3228;
+      --shadow-toon: 0 5px 0 #4a3228;
+      --shadow-soft: 0 14px 34px rgba(74, 50, 40, 0.09);
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --font-hand: 'Gaegu', cursive;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    body[data-theme="matcha"] {
+      --bg-cream: #f7fbf2;
+      --bg-dot: #d9eccb;
+      --card: #ffffff;
+      --card-soft: #eef7e6;
+      --accent: #6dbb75;
+      --accent-deep: #4f9d57;
+      --accent-soft: #d5f0d8;
+      --butter: #ffb997;
+      --butter-soft: #ffece2;
+      --ink: #362e26;
+      --ink-muted: #72675c;
+      --outline: #362e26;
+      --shadow-toon: 0 5px 0 #362e26;
+    }
+
+    body[data-theme="blueberry"] {
+      --bg-cream: #f6f7ff;
+      --bg-dot: #dce1ff;
+      --card: #ffffff;
+      --card-soft: #eef1ff;
+      --accent: #7c93ff;
+      --accent-deep: #5a72eb;
+      --accent-soft: #d8e0ff;
+      --butter: #ffa6ce;
+      --butter-soft: #ffe8f3;
+      --ink: #2e2b45;
+      --ink-muted: #6c688a;
+      --outline: #2e2b45;
+      --shadow-toon: 0 5px 0 #2e2b45;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--bg-dot) 2px, transparent 2px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 64px;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    #paw-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* Floating Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: color-mix(in srgb, var(--bg-cream) 86%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .theme-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 2.5px solid var(--outline);
+      border-radius: 999px;
+      padding: 4px 8px;
+      box-shadow: 0 3px 0 var(--outline);
+    }
+
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--outline);
+      cursor: pointer;
+      transition: transform 0.18s ease;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      background: #fff;
+    }
+    .theme-dot:hover, .theme-dot.active {
+      transform: scale(1.15);
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      color: var(--ink);
+      border: 2.5px solid var(--outline);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--outline);
+      transition: transform 0.15s ease;
+    }
+    .music-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--outline);
+    }
+    .music-btn.playing .note-icon {
+      animation: bounceNote 0.8s ease infinite alternate;
+    }
+    @keyframes bounceNote {
+      from { transform: translateY(0) rotate(-8deg); }
+      to { transform: translateY(-3px) rotate(10deg); }
+    }
+
+    /* Main Container */
+    .cafe-shell {
+      max-width: 540px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Cute Cafe Awning Card */
+    .cafe-card {
+      background: var(--card);
+      border: 3px solid var(--outline);
+      border-radius: 28px;
+      box-shadow: var(--shadow-toon), var(--shadow-soft);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .awning {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      border-bottom: 3px solid var(--outline);
+      background: var(--accent);
+    }
+    .awning span {
+      height: 22px;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      background: var(--accent);
+    }
+    .awning span:nth-child(even) {
+      background: #ffffff;
+    }
+
+    .card-body {
+      padding: 22px 20px 24px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--butter-soft);
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      line-height: 1.12;
+      font-weight: 700;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+    .hero-title .highlight {
+      color: var(--accent-deep);
+    }
+
+    .hero-sub {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    /* Cute Section Title */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ============================================================ */
+    /* SECTION 1: COUPLE PETS (MOCHI CAT & BOBA BEAR)               */
+    /* ============================================================ */
+    .pet-stage {
+      background: linear-gradient(180deg, var(--card-soft) 0%, #fffdf9 100%);
+      border: 2.5px solid var(--outline);
+      border-radius: 22px;
+      padding: 18px 14px 14px;
+      position: relative;
+      text-align: center;
+    }
+
+    .speech-bubble {
+      display: inline-block;
+      background: #ffffff;
+      border: 2.5px solid var(--outline);
+      border-radius: 18px;
+      padding: 7px 14px;
+      font-family: var(--font-hand);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--outline);
+      margin-bottom: 10px;
+      min-height: 38px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .speech-bubble.pop {
+      transform: scale(1.08);
+    }
+
+    .mascots-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 162px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mascots-wrap.hugging .mascot-mochi {
+      transform: translateX(16px) rotate(5deg);
+    }
+    .mascots-wrap.hugging .mascot-boba {
+      transform: translateX(-16px) rotate(-5deg);
+    }
+
+    .mascot {
+      width: 148px;
+      height: 148px;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: idleFloat 2.6s ease-in-out infinite;
+    }
+    .mascot-boba { animation-delay: 0.4s; }
+    .mascot.boop {
+      transform: scale(1.1, 0.92) translateY(4px) !important;
+    }
+
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Love Meter */
+    .meter-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .meter-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .meter-track {
+      flex: 1;
+      height: 18px;
+      background: #ffffff;
+      border: 2.5px solid var(--outline);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, var(--butter), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pet-actions {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    @media (min-width: 440px) {
+      .pet-actions { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .toon-btn {
+      background: var(--card);
+      border: 2.5px solid var(--outline);
+      border-radius: 16px;
+      padding: 10px 8px;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--outline);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .toon-btn:hover { background: var(--butter-soft); }
+    .toon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--outline);
+    }
+    .toon-btn .emo { font-size: 20px; line-height: 1; }
+
+    /* ============================================================ */
+    /* SECTION 2: CLAW MACHINE ("MESIN CAPIT KADO")                 */
+    /* ============================================================ */
+    .claw-cabinet {
+      background: var(--accent-soft);
+      border: 3px solid var(--outline);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: inset 0 -4px 0 rgba(74, 50, 40, 0.1);
+    }
+
+    .claw-marquee {
+      background: var(--accent);
+      color: #ffffff;
+      border: 2.5px solid var(--outline);
+      border-radius: 14px;
+      padding: 6px 12px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 0 var(--outline);
+      margin-bottom: 10px;
+    }
+
+    .claw-window {
+      position: relative;
+      height: 220px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-soft) 100%);
+      border: 2.5px solid var(--outline);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .claw-rail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: var(--butter);
+      border-bottom: 2.5px solid var(--outline);
+      z-index: 5;
+    }
+
+    .claw-carriage {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 54px;
+      margin-left: -27px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 4;
+      transition: left 0.18s ease-out;
+    }
+
+    .claw-cable {
+      width: 4px;
+      height: 22px;
+      background: var(--outline);
+      transition: height 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .claw-head {
+      width: 46px;
+      height: 34px;
+      position: relative;
+    }
+
+    .grabbed-capsule {
+      font-size: 26px;
+      margin-top: -6px;
+      display: none;
+    }
+    .grabbed-capsule.show { display: block; }
+
+    .capsules-pit {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      height: 62px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      pointer-events: none;
+    }
+
+    .capsule-ball {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid var(--outline);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      background: linear-gradient(180deg, var(--butter) 50%, #ffffff 50%);
+      box-shadow: 0 3px 0 var(--outline);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .capsule-ball:nth-child(even) {
+      background: linear-gradient(180deg, var(--accent) 50%, #ffffff 50%);
+    }
+    .capsule-ball.taken {
+      opacity: 0.22;
+      transform: scale(0.8);
+    }
+
+    .claw-controls {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    .claw-btn {
+      background: #ffffff;
+      border: 2.5px solid var(--outline);
+      border-radius: 16px;
+      padding: 11px 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--outline);
+      transition: transform 0.1s ease;
+    }
+    .claw-btn.grab {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .claw-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--outline);
+    }
+
+    .voucher-shelf {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .voucher-ticket {
+      background: var(--butter-soft);
+      border: 2.5px dashed var(--outline);
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      animation: popTicket 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popTicket {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .voucher-ticket .v-emo { font-size: 26px; }
+    .voucher-ticket .v-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .voucher-ticket .v-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================ */
+    /* SECTION 3: KOREAN PHOTOBOOTH 4-CUT STRIP                     */
+    /* ============================================================ */
+    .photobooth-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .frame-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mini-pill {
+      background: var(--card-soft);
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--outline);
+    }
+    .mini-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .purikura-strip {
+      width: 100%;
+      max-width: 310px;
+      background: #ffd6e3;
+      border: 3px solid var(--outline);
+      border-radius: 20px;
+      padding: 14px 14px 18px;
+      box-shadow: var(--shadow-toon);
+      position: relative;
+      transition: background-color 0.25s ease;
+    }
+    .purikura-strip[data-frame="honey"] { background: #ffe9a8; }
+    .purikura-strip[data-frame="sky"] { background: #d6e6ff; }
+
+    .strip-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-cut {
+      background: #fffdf9;
+      border: 2.5px solid var(--outline);
+      border-radius: 12px;
+      height: 112px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .photo-cut:hover { background: #ffffff; }
+    .cut-num {
+      position: absolute;
+      top: 6px;
+      left: 9px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.5;
+    }
+    .cut-sticker {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 19px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .photo-cut:active .cut-sticker { transform: scale(1.35) rotate(14deg); }
+
+    .cut-art {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      border: 2px solid var(--outline);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+    .cut-caption {
+      flex: 1;
+      text-align: left;
+    }
+    .cut-caption h4 {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cut-caption p {
+      font-family: var(--font-hand);
+      font-size: 16px;
+      line-height: 1.25;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .strip-footer {
+      margin-top: 12px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    /* ============================================================ */
+    /* SECTION 4: CAKE WISH & HANDWRITTEN LETTER                    */
+    /* ============================================================ */
+    .cake-box {
+      background: var(--butter-soft);
+      border: 2.5px solid var(--outline);
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .cake-svg {
+      width: 130px;
+      height: 120px;
+      margin: 0 auto;
+      display: block;
+      cursor: pointer;
+    }
+    .candle-flame {
+      transform-origin: 65px 24px;
+      animation: flicker 0.55s ease-in-out infinite alternate;
+    }
+    .candle-flame.blown {
+      display: none;
+    }
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-4deg); }
+      to { transform: scale(1.14, 0.92) rotate(5deg); }
+    }
+
+    .letter-paper {
+      background:
+        repeating-linear-gradient(
+          transparent,
+          transparent 29px,
+          rgba(74, 50, 40, 0.11) 30px
+        ),
+        #fffdf8;
+      border: 2.5px solid var(--outline);
+      border-radius: 20px;
+      padding: 22px 20px 24px;
+      font-family: var(--font-hand);
+      font-size: 20px;
+      line-height: 30px;
+      color: var(--ink);
+      position: relative;
+    }
+
+    .paw-stamp {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 2px solid var(--outline);
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Flash Overlay for Photobooth */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.25s ease;
+    }
+    .flash-overlay.snap { opacity: 0.85; }
+  </style>
+</head>
+<body data-theme="strawberry">
+  <canvas id="paw-canvas"></canvas>
+  <div id="flash" class="flash-overlay"></div>
+
+  <!-- Top Controls: 3 Cute Themes + Kalimba Music Box -->
+  <div class="top-bar">
+    <div class="theme-pills" role="group" aria-label="Pilih rasa warna">
+      <button type="button" class="theme-dot active" data-set-theme="strawberry" title="Strawberry Milk">🍓</button>
+      <button type="button" class="theme-dot" data-set-theme="matcha" title="Matcha Latte">🍵</button>
+      <button type="button" class="theme-dot" data-set-theme="blueberry" title="Blueberry Pudding">🫐</button>
+    </div>
+
+    <button type="button" id="music-toggle" class="music-btn">
+      <span class="note-icon">🎵</span>
+      <span id="music-label">Putar Musik Box</span>
+    </button>
+  </div>
+
+  <main class="cafe-shell">
+    <!-- ========================================================== -->
+    <!-- HERO CARD: PAW & PURR COUPLE CAFE                          -->
+    <!-- ========================================================== -->
+    <section class="cafe-card">
+      <div class="awning" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="card-body">
+        <span class="pill-badge">🐾 Paw &amp; Purr Couple Cafe • Special Gift</span>
+        <h1 class="hero-title">
+          Selamat Datang di Kafe Kecil <span class="highlight">Kita Berdua!</span>
+        </h1>
+        <p class="hero-sub">
+          Aku nyiapin kafe mini berisi Mochi &amp; Boba, mesin capit kupon manja,
+          dan strip foto kenangan khusus buat bikin kamu senyum hari ini.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 1. INTERACTIVE COUPLE PETS: MOCHI CAT & BOBA BEAR          -->
+    <!-- ========================================================== -->
+    <section class="cafe-card">
+      <div class="card-body">
+        <div class="sec-head">
+          <h2 class="sec-title">🐱 Mochi &amp; Boba 🐻</h2>
+          <span class="pill-badge" id="mood-badge">Mood: Sayang Banget</span>
+        </div>
+
+        <div class="pet-stage">
+          <div id="pet-speech" class="speech-bubble">
+            Meow~ Ketuk kami atau pilih aksi di bawah ya! 💕
+          </div>
+
+          <div id="mascots-stage" class="mascots-wrap" title="Ketuk Mochi & Boba!">
+            <!-- Mochi the Cream Strawberry Cat (SVG) -->
+            <svg class="mascot mascot-mochi" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Tail -->
+              <path d="M26 122 C10 112, 12 92, 28 96 C36 98, 34 112, 42 118" stroke="#4a3228" stroke-width="5" stroke-linecap="round" fill="#fff5eb"/>
+              <!-- Ears -->
+              <path d="M36 58 L28 24 L62 40 Z" fill="#fff5eb" stroke="#4a3228" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M39 52 L34 32 L54 42 Z" fill="#ff9ebb"/>
+              <path d="M124 58 L132 24 L98 40 Z" fill="#ff9ebb" stroke="#4a3228" stroke-width="5" stroke-linejoin="round"/>
+              <!-- Body -->
+              <rect x="42" y="96" width="76" height="50" rx="24" fill="#fff5eb" stroke="#4a3228" stroke-width="5"/>
+              <path d="M65 98 Q80 114 95 98" fill="#ff7aa2" stroke="#4a3228" stroke-width="4"/>
+              <circle cx="80" cy="106" r="5" fill="#ffd97d" stroke="#4a3228" stroke-width="3"/>
+              <!-- Head -->
+              <rect x="28" y="40" width="104" height="74" rx="36" fill="#fff5eb" stroke="#4a3228" stroke-width="5"/>
+              <!-- Strawberry Patch -->
+              <path d="M98 42 C118 42, 130 56, 130 72 C116 70, 102 58, 98 42 Z" fill="#ff9ebb"/>
+              <!-- Cheeks -->
+              <ellipse cx="48" cy="84" rx="9" ry="5.5" fill="#ff9ebb" opacity="0.8"/>
+              <ellipse cx="112" cy="84" rx="9" ry="5.5" fill="#ff9ebb" opacity="0.8"/>
+              <!-- Eyes Normal -->
+              <g class="eyes-open">
+                <circle cx="58" cy="73" r="6.5" fill="#4a3228"/>
+                <circle cx="56" cy="70.5" r="2.2" fill="#ffffff"/>
+                <circle cx="102" cy="73" r="6.5" fill="#4a3228"/>
+                <circle cx="100" cy="70.5" r="2.2" fill="#ffffff"/>
+              </g>
+              <!-- Eyes Happy (^ ^) -->
+              <g class="eyes-happy" style="display:none">
+                <path d="M50 75 Q58 65 66 75" stroke="#4a3228" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <path d="M94 75 Q102 65 110 75" stroke="#4a3228" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              </g>
+              <!-- Cat Mouth (:3) -->
+              <path d="M73 82 Q76.5 87 80 82 Q83.5 87 87 82" stroke="#4a3228" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <!-- Paws -->
+              <circle cx="56" cy="126" r="9" fill="#fff5eb" stroke="#4a3228" stroke-width="4.5"/>
+              <circle cx="104" cy="126" r="9" fill="#fff5eb" stroke="#4a3228" stroke-width="4.5"/>
+            </svg>
+
+            <!-- Boba the Honey Milk Bear (SVG) -->
+            <svg class="mascot mascot-boba" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Round Bear Ears -->
+              <circle cx="40" cy="42" r="17" fill="#d99b66" stroke="#4a3228" stroke-width="5"/>
+              <circle cx="40" cy="42" r="8" fill="#f7d6b5"/>
+              <circle cx="120" cy="42" r="17" fill="#d99b66" stroke="#4a3228" stroke-width="5"/>
+              <circle cx="120" cy="42" r="8" fill="#f7d6b5"/>
+              <!-- Body -->
+              <rect x="40" y="96" width="80" height="50" rx="25" fill="#d99b66" stroke="#4a3228" stroke-width="5"/>
+              <ellipse cx="80" cy="122" rx="22" ry="16" fill="#f7d6b5"/>
+              <!-- Head -->
+              <rect x="26" y="38" width="108" height="76" rx="37" fill="#d99b66" stroke="#4a3228" stroke-width="5"/>
+              <!-- Snout -->
+              <ellipse cx="80" cy="84" rx="18" ry="13" fill="#f7d6b5"/>
+              <ellipse cx="80" cy="79" rx="5.5" ry="4" fill="#4a3228"/>
+              <path d="M75 86 Q80 91 85 86" stroke="#4a3228" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+              <!-- Cheeks -->
+              <ellipse cx="47" cy="84" rx="9" ry="5.5" fill="#ff8fab" opacity="0.75"/>
+              <ellipse cx="113" cy="84" rx="9" ry="5.5" fill="#ff8fab" opacity="0.75"/>
+              <!-- Eyes Normal -->
+              <g class="eyes-open">
+                <circle cx="57" cy="71" r="6.5" fill="#4a3228"/>
+                <circle cx="55" cy="68.5" r="2.2" fill="#ffffff"/>
+                <circle cx="103" cy="71" r="6.5" fill="#4a3228"/>
+                <circle cx="101" cy="68.5" r="2.2" fill="#ffffff"/>
+              </g>
+              <!-- Eyes Happy -->
+              <g class="eyes-happy" style="display:none">
+                <path d="M49 73 Q57 63 65 73" stroke="#4a3228" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <path d="M95 73 Q103 63 111 73" stroke="#4a3228" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              </g>
+              <!-- Paws -->
+              <circle cx="54" cy="125" r="9.5" fill="#d99b66" stroke="#4a3228" stroke-width="4.5"/>
+              <circle cx="106" cy="125" r="9.5" fill="#d99b66" stroke="#4a3228" stroke-width="4.5"/>
+            </svg>
+          </div>
+
+          <div class="meter-row">
+            <span class="meter-label">💗 Bucin Meter</span>
+            <div class="meter-track">
+              <div id="love-fill" class="meter-fill"></div>
+            </div>
+            <span id="love-pct" class="meter-label">35%</span>
+          </div>
+        </div>
+
+        <div class="pet-actions">
+          <button type="button" class="toon-btn" data-pet-act="pat">
+            <span class="emo">🐾</span>
+            <span>Elus Kepala</span>
+          </button>
+          <button type="button" class="toon-btn" data-pet-act="boba">
+            <span class="emo">🧋</span>
+            <span>Kasih Boba</span>
+          </button>
+          <button type="button" class="toon-btn" data-pet-act="cake">
+            <span class="emo">🍓</span>
+            <span>Suapin Kue</span>
+          </button>
+          <button type="button" class="toon-btn" data-pet-act="hug">
+            <span class="emo">🤗</span>
+            <span>Peluk Erat</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 2. PLAYABLE CLAW MACHINE ("MESIN CAPIT KUPON CINTA")       -->
+    <!-- ========================================================== -->
+    <section class="cafe-card">
+      <div class="card-body">
+        <div class="sec-head">
+          <h2 class="sec-title">🕹️ Mesin Capit Kupon</h2>
+          <span class="pill-badge" id="prize-counter">0 / 5 Kupon</span>
+        </div>
+
+        <div class="claw-cabinet">
+          <div class="claw-marquee">★ GESER &amp; CAPIT HADIAH SPESIALMU ★</div>
+
+          <div class="claw-window" id="claw-window">
+            <div class="claw-rail"></div>
+
+            <div class="claw-carriage" id="claw-carriage" style="left: 50%;">
+              <div class="claw-cable" id="claw-cable"></div>
+              <svg class="claw-head" viewBox="0 0 54 40" fill="none">
+                <rect x="15" y="0" width="24" height="12" rx="5" fill="#ffd97d" stroke="#4a3228" stroke-width="3.5"/>
+                <path d="M17 12 C6 18, 6 32, 16 37" stroke="#4a3228" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M37 12 C48 18, 48 32, 38 37" stroke="#4a3228" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <circle cx="27" cy="12" r="4" fill="#ff7aa2" stroke="#4a3228" stroke-width="3"/>
+              </svg>
+              <div id="grabbed-capsule" class="grabbed-capsule">🎁</div>
+            </div>
+
+            <div class="capsules-pit" id="capsules-pit">
+              <div class="capsule-ball" data-idx="0">🍦</div>
+              <div class="capsule-ball" data-idx="1">🧸</div>
+              <div class="capsule-ball" data-idx="2">🎬</div>
+              <div class="capsule-ball" data-idx="3">🍜</div>
+              <div class="capsule-ball" data-idx="4">👑</div>
+            </div>
+          </div>
+
+          <div class="claw-controls">
+            <button type="button" class="claw-btn" id="claw-left">◀ Kiri</button>
+            <button type="button" class="claw-btn grab" id="claw-drop">▼ CAPIT!</button>
+            <button type="button" class="claw-btn" id="claw-right">Kanan ▶</button>
+          </div>
+        </div>
+
+        <div id="voucher-shelf" class="voucher-shelf"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 3. KOREAN PHOTOBOOTH 4-CUT STRIP (CUSTOMIZABLE)            -->
+    <!-- ========================================================== -->
+    <section class="cafe-card">
+      <div class="card-body">
+        <div class="sec-head">
+          <h2 class="sec-title">📸 Purikura 4-Cut</h2>
+          <span class="pill-badge">Ketuk Foto = Stiker!</span>
+        </div>
+
+        <div class="photobooth-wrap">
+          <div class="frame-toolbar">
+            <button type="button" class="mini-pill active" data-frame-btn="pink">🍓 Pink Paw</button>
+            <button type="button" class="mini-pill" data-frame-btn="honey">🍯 Honey Bear</button>
+            <button type="button" class="mini-pill" data-frame-btn="sky">☁️ Cloud Blue</button>
+          </div>
+
+          <div id="purikura-strip" class="purikura-strip" data-frame="pink">
+            <div class="strip-grid">
+              <div class="photo-cut" data-cut="0">
+                <span class="cut-num">#01</span>
+                <span class="cut-sticker">🎀</span>
+                <div class="cut-art">🐱☕</div>
+                <div class="cut-caption">
+                  <h4>Pertama Ketemu</h4>
+                  <p>Masih malu-malu tapi curi pandang terus~</p>
+                </div>
+              </div>
+
+              <div class="photo-cut" data-cut="1">
+                <span class="cut-num">#02</span>
+                <span class="cut-sticker">🍓</span>
+                <div class="cut-art">🧋🐻</div>
+                <div class="cut-caption">
+                  <h4>Jajan Bareng</h4>
+                  <p>Niat diet gagal total tiap jalan sama kamu!</p>
+                </div>
+              </div>
+
+              <div class="photo-cut" data-cut="2">
+                <span class="cut-num">#03</span>
+                <span class="cut-sticker">✨</span>
+                <div class="cut-art">🌙🎧</div>
+                <div class="cut-caption">
+                  <h4>Ngobrol Tengah Malam</h4>
+                  <p>Topik random sampai ketiduran bareng.</p>
+                </div>
+              </div>
+
+              <div class="photo-cut" data-cut="3">
+                <span class="cut-num">#04</span>
+                <span class="cut-sticker">💗</span>
+                <div class="cut-art">🐱💞🐻</div>
+                <div class="cut-caption">
+                  <h4>Hari Ini &amp; Seterusnya</h4>
+                  <p>Tetap jadi rumah paling nyaman buatku ya.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="strip-footer">PAW &amp; PURR STUDIO • FOREVER US</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 4. MINI CAKE WISH & HANDWRITTEN STATIONERY LETTER          -->
+    <!-- ========================================================== -->
+    <section class="cafe-card">
+      <div class="card-body">
+        <div class="sec-head">
+          <h2 class="sec-title">🎂 Tiup Lilin &amp; Surat</h2>
+          <span class="pill-badge" id="wish-status">Ketuk kuenya!</span>
+        </div>
+
+        <div class="cake-box" id="cake-trigger">
+          <svg class="cake-svg" viewBox="0 0 130 120" fill="none">
+            <!-- Plate -->
+            <ellipse cx="65" cy="104" rx="52" ry="10" fill="#ffffff" stroke="#4a3228" stroke-width="4"/>
+            <!-- Cake Base -->
+            <rect x="25" y="60" width="80" height="42" rx="12" fill="#fff5eb" stroke="#4a3228" stroke-width="4"/>
+            <!-- Pink Icing Drip -->
+            <path d="M25 70 C25 60, 105 60, 105 70 C105 78, 95 80, 90 74 C85 82, 75 82, 70 74 C65 82, 55 82, 50 74 C45 82, 35 80, 25 70 Z" fill="#ff7aa2" stroke="#4a3228" stroke-width="4"/>
+            <!-- Strawberries -->
+            <circle cx="45" cy="57" r="7" fill="#ff4d6d" stroke="#4a3228" stroke-width="3.5"/>
+            <circle cx="85" cy="57" r="7" fill="#ff4d6d" stroke="#4a3228" stroke-width="3.5"/>
+            <!-- Candle -->
+            <rect x="60" y="30" width="10" height="28" rx="4" fill="#ffd97d" stroke="#4a3228" stroke-width="3.5"/>
+            <!-- Flame -->
+            <path id="candle-flame" class="candle-flame" d="M65 10 C72 18, 72 27, 65 29 C58 27, 58 18, 65 10 Z" fill="#ff9f1c" stroke="#4a3228" stroke-width="3"/>
+          </svg>
+          <p id="cake-hint" style="font-family: var(--font-display); font-size: 13px; font-weight: 600; margin-top: 6px;">
+            ✨ Ketuk lilinnya buat tiup &amp; bikin harapan!
+          </p>
+        </div>
+
+        <article class="letter-paper">
+          <p>Hai kesayanganku,</p>
+          <p style="margin-top: 6px;">
+            Makasih ya sudah selalu sabar, hangat, dan bikin hari-hari biasa jadi
+            terasa lucu terus. Semoga kado kecil ini bikin kamu senyum lebar tiap
+            kali dibuka lagi. Selamat hari spesial buat kita!
+          </p>
+          <span class="paw-stamp">🐾 Dengan penuh sayang • Selalu Untukmu</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // =====================================================================
+      // 1. FLOATING PAW & HEART PARTICLE ENGINE
+      // =====================================================================
+      const cvs = document.getElementById("paw-canvas");
+      const ctx = cvs.getContext("2d");
+      let W = (cvs.width = window.innerWidth);
+      let H = (cvs.height = window.innerHeight);
+      window.addEventListener("resize", () => {
+        W = cvs.width = window.innerWidth;
+        H = cvs.height = window.innerHeight;
+      });
+
+      const particles = [];
+      function burstParticles(x, y, symbols, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = 2.2 + Math.random() * 3.5;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            sym: symbols[i % symbols.length],
+            size: 16 + Math.random() * 10,
+            alpha: 1,
+            rot: (Math.random() - 0.5) * 0.6,
+          });
+        }
+      }
+
+      function tickParticles() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.alpha -= 0.018;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = p.size + "px serif";
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillText(p.sym, -p.size / 2, p.size / 2);
+          ctx.restore();
+        }
+        requestAnimationFrame(tickParticles);
+      }
+      tickParticles();
+
+      // =====================================================================
+      // 2. COZY KALIMBA MUSIC BOX & CUTE SFX (WEB AUDIO API)
+      // =====================================================================
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, dur = 0.22, type = "sine", vol = 0.11, delay = 0) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      }
+
+      function sfxBoop() {
+        ensureAudio();
+        playTone(587.33, 0.14, "sine", 0.12, 0);
+        playTone(880.0, 0.18, "triangle", 0.12, 0.07);
+      }
+
+      function sfxWin() {
+        ensureAudio();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.24, "triangle", 0.13, idx * 0.08);
+        });
+      }
+
+      function sfxShutter() {
+        ensureAudio();
+        playTone(1200, 0.06, "square", 0.06, 0);
+        playTone(900, 0.08, "sine", 0.08, 0.05);
+      }
+
+      const MELODY = [
+        523.25, 659.25, 783.99, 659.25, 698.46, 880.0, 783.99, 0,
+        587.33, 698.46, 880.0, 698.46, 659.25, 783.99, 523.25, 0,
+      ];
+      let noteIdx = 0;
+
+      const musicBtn = document.getElementById("music-toggle");
+      const musicLabel = document.getElementById("music-label");
+      musicBtn.addEventListener("click", () => {
+        ensureAudio();
+        musicPlaying = !musicPlaying;
+        musicBtn.classList.toggle("playing", musicPlaying);
+        musicLabel.textContent = musicPlaying ? "Musik Box Nyala" : "Putar Musik Box";
+        if (musicPlaying) {
+          musicTimer = setInterval(() => {
+            const f = MELODY[noteIdx % MELODY.length];
+            if (f > 0) playTone(f, 0.42, "sine", 0.08, 0);
+            noteIdx++;
+          }, 340);
+        } else {
+          clearInterval(musicTimer);
+        }
+      });
+
+      // =====================================================================
+      // 3. THEME SWITCHER
+      // =====================================================================
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-set-theme]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.body.setAttribute("data-theme", btn.getAttribute("data-set-theme"));
+          sfxBoop();
+        });
+      });
+
+      // =====================================================================
+      // 4. INTERACTIVE COUPLE PETS (MOCHI & BOBA)
+      // =====================================================================
+      let loveScore = 35;
+      const loveFill = document.getElementById("love-fill");
+      const lovePct = document.getElementById("love-pct");
+      const speech = document.getElementById("pet-speech");
+      const moodBadge = document.getElementById("mood-badge");
+      const mascotsStage = document.getElementById("mascots-stage");
+
+      function setEyesHappy(happy) {
+        document.querySelectorAll(".eyes-open").forEach((el) => {
+          el.style.display = happy ? "none" : "block";
+        });
+        document.querySelectorAll(".eyes-happy").forEach((el) => {
+          el.style.display = happy ? "block" : "none";
+        });
+      }
+
+      const ACT_DATA = {
+        pat: {
+          add: 15,
+          msg: "Purrrr~ Enak banget dielus sama kamu! 🐾💕",
+          syms: ["🐾", "💗", "✨"],
+        },
+        boba: {
+          add: 18,
+          msg: "Slurp! Boba brown sugar berdua memang paling manis~ 🧋",
+          syms: ["🧋", "💛", "✨"],
+        },
+        cake: {
+          add: 20,
+          msg: "Nyam nyam! Kue stroberinya kalah manis sama senyummu! 🍓",
+          syms: ["🍓", "🍰", "💖"],
+        },
+        hug: {
+          add: 25,
+          msg: "Peluk erat!! Nggak mau lepas pokoknya~ 🤗💞",
+          syms: ["💞", "🤗", "🌸", "✨"],
+        },
+      };
+
+      function triggerPetAction(act, clientX, clientY) {
+        const info = ACT_DATA[act] || ACT_DATA.pat;
+        sfxBoop();
+        loveScore = Math.min(100, loveScore + info.add);
+        loveFill.style.width = loveScore + "%";
+        lovePct.textContent = loveScore + "%";
+
+        speech.textContent =
+          loveScore >= 100
+            ? "100% FULL BUCIN! Mochi & Boba sayang kamu selamanya! 🏆💖"
+            : info.msg;
+        moodBadge.textContent =
+          loveScore >= 100 ? "Mood: 100% Full Bucin!" : "Mood: Senang Banget!";
+
+        speech.classList.remove("pop");
+        void speech.offsetWidth;
+        speech.classList.add("pop");
+
+        setEyesHappy(true);
+        mascotsStage.classList.toggle("hugging", act === "hug");
+        document.querySelectorAll(".mascot").forEach((m) => m.classList.add("boop"));
+        setTimeout(() => {
+          document.querySelectorAll(".mascot").forEach((m) => m.classList.remove("boop"));
+        }, 220);
+        setTimeout(() => {
+          if (loveScore < 100) setEyesHappy(false);
+          mascotsStage.classList.remove("hugging");
+        }, 1600);
+
+        const rect = mascotsStage.getBoundingClientRect();
+        const bx = clientX || rect.left + rect.width / 2;
+        const by = clientY || rect.top + rect.height / 2;
+        burstParticles(bx, by, info.syms, 12);
+      }
+
+      document.querySelectorAll("[data-pet-act]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          triggerPetAction(btn.getAttribute("data-pet-act"), e.clientX, e.clientY);
+        });
+      });
+      mascotsStage.addEventListener("click", (e) => {
+        triggerPetAction("pat", e.clientX, e.clientY);
+      });
+
+      // =====================================================================
+      // 5. PLAYABLE CLAW MACHINE ("MESIN CAPIT KUPON")
+      // =====================================================================
+      const PRIZES = [
+        { emo: "🍦", title: "Kupon Es Krim Date", desc: "Bebas pilih es krim atau gelato kapan aja!" },
+        { emo: "🧸", title: "Kupon Peluk 5 Menit", desc: "Peluk hangat tanpa boleh protes sedikit pun." },
+        { emo: "🎬", title: "Kupon Raja/Ratu Nonton", desc: "Kamu yang bebas tentuin film malam minggu!" },
+        { emo: "🍜", title: "Kupon Jajan Tengah Malam", desc: "Siap nemenin & traktir kuliner favoritmu." },
+        { emo: "👑", title: "Kartu Bebas Ngambek 1x", desc: "Otomatis dimaafin + disayang ekstra seharian!" },
+      ];
+
+      let clawX = 50; // percentage 14..86
+      let clawBusy = false;
+      const wonSet = new Set();
+      const carriage = document.getElementById("claw-carriage");
+      const cable = document.getElementById("claw-cable");
+      const grabbedEl = document.getElementById("grabbed-capsule");
+      const shelf = document.getElementById("voucher-shelf");
+      const counterEl = document.getElementById("prize-counter");
+
+      function moveClaw(delta) {
+        if (clawBusy) return;
+        sfxBoop();
+        clawX = Math.max(14, Math.min(86, clawX + delta));
+        carriage.style.left = clawX + "%";
+      }
+
+      document.getElementById("claw-left").addEventListener("click", () => moveClaw(-18));
+      document.getElementById("claw-right").addEventListener("click", () => moveClaw(18));
+
+      document.getElementById("claw-drop").addEventListener("click", (e) => {
+        if (clawBusy) return;
+        clawBusy = true;
+        ensureAudio();
+        playTone(440, 0.2, "triangle", 0.1, 0);
+
+        // Map clawX (14..86) to capsule index 0..4
+        const slotCenters = [16, 33, 50, 67, 84];
+        let bestIdx = 0;
+        let bestDist = 999;
+        slotCenters.forEach((c, idx) => {
+          const d = Math.abs(clawX - c);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+        // If already taken, pick nearest available if close, or still re-award cute feedback
+        if (wonSet.has(bestIdx)) {
+          for (let i = 0; i < 5; i++) {
+            if (!wonSet.has(i)) {
+              bestIdx = i;
+              carriage.style.left = slotCenters[i] + "%";
+              clawX = slotCenters[i];
+              break;
+            }
+          }
+        }
+
+        cable.style.height = "112px";
+        setTimeout(() => {
+          const ball = document.querySelector(`.capsule-ball[data-idx="${bestIdx}"]`);
+          const prize = PRIZES[bestIdx];
+          if (ball) ball.classList.add("taken");
+          grabbedEl.textContent = prize.emo;
+          grabbedEl.classList.add("show");
+          cable.style.height = "22px";
+
+          setTimeout(() => {
+            sfxWin();
+            grabbedEl.classList.remove("show");
+            if (!wonSet.has(bestIdx)) {
+              wonSet.add(bestIdx);
+              counterEl.textContent = `${wonSet.size} / 5 Kupon`;
+              const card = document.createElement("div");
+              card.className = "voucher-ticket";
+              card.innerHTML = `
+                <span class="v-emo">${prize.emo}</span>
+                <div>
+                  <div class="v-title">${prize.title}</div>
+                  <div class="v-desc">${prize.desc}</div>
+                </div>
+              `;
+              shelf.prepend(card);
+            }
+            const r = document.getElementById("claw-window").getBoundingClientRect();
+            burstParticles(r.left + r.width / 2, r.top + 80, [prize.emo, "🎉", "💖", "✨"], 14);
+            clawBusy = false;
+          }, 460);
+        }, 460);
+      });
+
+      // =====================================================================
+      // 6. KOREAN PHOTOBOOTH 4-CUT CUSTOMIZER
+      // =====================================================================
+      const strip = document.getElementById("purikura-strip");
+      const flash = document.getElementById("flash");
+      const STICKERS = ["🎀", "🍓", "🐾", "✨", "💗", "🧸", "🌸", "👑"];
+
+      document.querySelectorAll("[data-frame-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-frame-btn]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          strip.setAttribute("data-frame", btn.getAttribute("data-frame-btn"));
+          sfxShutter();
+          flash.classList.add("snap");
+          setTimeout(() => flash.classList.remove("snap"), 180);
+        });
+      });
+
+      document.querySelectorAll(".photo-cut").forEach((cut) => {
+        cut.addEventListener("click", (e) => {
+          const st = cut.querySelector(".cut-sticker");
+          const curr = STICKERS.indexOf(st.textContent);
+          st.textContent = STICKERS[(curr + 1) % STICKERS.length];
+          sfxBoop();
+          burstParticles(e.clientX, e.clientY, [st.textContent, "✨"], 6);
+        });
+      });
+
+      // =====================================================================
+      // 7. BLOW BIRTHDAY / ANNIVERSARY CANDLE
+      // =====================================================================
+      const cakeTrigger = document.getElementById("cake-trigger");
+      const flame = document.getElementById("candle-flame");
+      const cakeHint = document.getElementById("cake-hint");
+      const wishStatus = document.getElementById("wish-status");
+      let candleBlown = false;
+
+      cakeTrigger.addEventListener("click", (e) => {
+        candleBlown = !candleBlown;
+        flame.classList.toggle("blown", candleBlown);
+        if (candleBlown) {
+          sfxWin();
+          cakeHint.textContent = "🎉 Hore! Semoga semua harapan baik kita terkabul! (Ketuk lagi buat nyalain)";
+          wishStatus.textContent = "Harapan Terkirim ✨";
+          burstParticles(e.clientX, e.clientY, ["✨", "🎂", "💖", "🌸"], 16);
+        } else {
+          sfxBoop();
+          cakeHint.textContent = "✨ Ketuk lilinnya buat tiup & bikin harapan!";
+          wishStatus.textContent = "Lilin Menyala 🕯️";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

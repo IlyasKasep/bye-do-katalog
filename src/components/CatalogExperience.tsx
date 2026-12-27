@@ -187,7 +187,7 @@ export default function CatalogExperience() {
               </div>
               <div>
                 <p className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
-                  5 Tema
+                  {CATALOG_ITEMS.length} Tema
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Bisa langsung dicoba di sini

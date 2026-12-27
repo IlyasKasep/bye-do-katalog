@@ -35,6 +35,26 @@ export const CATEGORIES: { id: CatalogCategory; label: string }[] = [
 
 export const CATALOG_ITEMS: CatalogItem[] = [
   {
+    id: "paw-purr-cafe",
+    title: "Paw & Purr Cafe",
+    subtitle:
+      "Kafe kucing Mochi & beruang Boba super gemoy dengan mesin capit kupon cinta, photobooth 4-cut, dan kue tiup lilin.",
+    tag: "Kawaii Edition",
+    badge: "Baru & Gemoy",
+    category: "anniversary",
+    idealFor: "Cewek Suka Kucing, Lucu & Gemas",
+    strikePrice: "Rp 70.000",
+    promoPrice: "Rp 30.000",
+    demoUrl: "/templates/paw-purr-cafe/index.html",
+    imageUrl: "/templates/paw-purr-cafe/preview.png",
+    features: [
+      "Elus, suapin boba & peluk kucing Mochi + beruang Boba",
+      "Mini-game Mesin Capit Boneka berhadiah 5 kupon bucin",
+      "Strip foto Korean Purikura 4-Cut + stiker & 3 rasa warna",
+      "Tiup lilin kue stroberi interaktif, surat & musik box",
+    ],
+  },
+  {
     id: "aesthetic-minimalis",
     title: "Aesthetic Minimalis",
     subtitle:

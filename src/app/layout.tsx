@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Bye-Do — Katalog Kado Anniversary & Undangan Digital",
     description:
-      "Pilih 5 tema website kado interaktif: Retro 8-Bit, Aesthetic Minimalis, Cyberpunk Y2K, Blox 3D Couple Mabar, dan Undangan Pernikahan Quiet-Luxury.",
+      "Pilih 6 tema website kado interaktif: Paw & Purr Cafe, Aesthetic Minimalis, Retro 8-Bit, Blox 3D Couple Mabar, Cyberpunk Y2K, dan Undangan Pernikahan.",
     url: "https://bye-do.web.id",
     type: "website",
   },
